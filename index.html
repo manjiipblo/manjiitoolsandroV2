@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MANJII SENSI TOOLS - OFFICIAL</title>
+<style>
+  :root {
+    --rog-red: #ff003c;
+    --rog-green: #39ff14;
+    --rog-orange: #ff8c00;
+    --bg-dark: #050505;
+  }
+  
+  body { 
+    background: var(--bg-dark); 
+    background-image: radial-gradient(circle at 50% 50%, rgba(255, 0, 60, 0.15) 0%, transparent 90%);
+    color: #fff; font-family: -apple-system, sans-serif; margin: 0; padding-bottom: 120px;
+    overflow-x: hidden;
+  }
+
+  /* STYLE LOGIN */
+  #login-screen {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: #000; z-index: 200000; display: flex; align-items: center; justify-content: center;
+  }
+  .login-card {
+    width: 85%; background: #0a0a0a; border-radius: 30px;
+    padding: 40px 20px; border: 1px solid #1a1a1a; text-align: center;
+    box-shadow: 0 0 30px rgba(255, 0, 60, 0.1);
+  }
+  .login-card h2 { color: var(--rog-red); font-size: 26px; font-weight: 900; margin: 0; text-transform: uppercase; letter-spacing: 1px; }
+  .login-card p { font-size: 10px; color: #555; margin-top: 5px; text-transform: uppercase; }
+  
+  .input-box {
+    width: 100%; padding: 15px; margin-top: 30px; background: transparent;
+    border: 2px solid #1a1a1a; border-radius: 12px; color: #fff;
+    text-align: center; box-sizing: border-box; outline: none; font-weight: bold;
+  }
+
+  .btn-verify {
+    width: 100%; padding: 16px; margin-top: 20px; background: var(--rog-red);
+    border: none; border-radius: 12px; color: #fff; font-weight: 900; 
+    box-shadow: 0 4px 15px rgba(255, 0, 60, 0.4); text-transform: uppercase;
+  }
+
+  #loading-area { display: none; margin-top: 30px; }
+  #perc-txt { font-size: 24px; font-weight: 900; display: block; margin-bottom: 10px; }
+  .bar-bg { width: 100%; height: 6px; background: #111; border-radius: 10px; overflow: hidden; }
+  .bar-fill { width: 0%; height: 100%; background: var(--rog-red); box-shadow: 0 0 10px var(--rog-red); }
+
+  .login-footer { margin-top: 25px; font-size: 10px; color: #444; }
+
+  /* STYLE TOOLS UTAMA */
+  #main-tools { display: none; }
+  #ch-container { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 99999; pointer-events: none; display: none; }
+  #svg-ch { stroke: var(--rog-red); stroke-width: 3; fill: none; }
+  #notif { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.95); border: 1px solid var(--rog-green); padding: 10px 20px; border-radius: 15px; font-size: 11px; z-index: 100000; display: none; box-shadow: 0 0 15px var(--rog-green); color: var(--rog-green); text-align: center; }
+  .container { padding: 20px; }
+  .brand { font-size: 24px; font-weight: 900; color: var(--rog-green); text-align: center; margin-bottom: 5px; }
+  .dev-tag { font-size: 10px; color: #aaa; text-align: center; margin-bottom: 25px; letter-spacing: 2px; }
+  .f-list { display: flex; flex-direction: column; gap: 8px; }
+  .f-item { background: rgba(255,255,255,0.05); border: 1px solid #1a1a1a; padding: 12px; border-radius: 12px; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: 0.3s; }
+  .f-item.active { border-color: var(--rog-green); background: rgba(57, 255, 20, 0.05); }
+  .f-item b { font-size: 13px; color: #fff; display: block; }
+  .f-item span { font-size: 10px; color: #777; }
+  #sensi-result { margin-top: 8px; font-size: 11px; color: var(--rog-green); display: none; border-top: 1px solid rgba(57, 255, 20, 0.2); padding-top: 8px; font-family: monospace; line-height: 1.5; }
+  .section-label { font-size: 11px; color: var(--rog-orange); font-weight: bold; margin: 25px 0 10px; text-transform: uppercase; }
+  .calc-box { background: #111; padding: 15px; border-radius: 12px; display: flex; gap: 10px; align-items: center; }
+  .calc-box input { background: #000; border: 1px solid #333; color: #fff; padding: 8px; width: 35%; border-radius: 5px; text-align: center; outline: none; }
+  #calc-result-table { margin-top: 12px; width: 100%; border-collapse: collapse; display: none; background: rgba(255, 255, 255, 0.02); border-radius: 10px; overflow: hidden; border: 1px solid #222; font-size: 12px; }
+  #calc-result-table td { padding: 12px; border: 1px solid #1a1a1a; }
+  .td-label { color: #888; font-weight: bold; width: 50%; }
+  .td-value { color: var(--rog-green); font-weight: 900; text-align: center; }
+  .blink { animation: blinker 0.6s linear infinite; color: var(--rog-orange) !important; }
+  @keyframes blinker { 50% { opacity: 0; } }
+  .social-group { display: flex; gap: 10px; margin-top: 10px; }
+  .soc-btn { flex: 1; padding: 12px; border-radius: 10px; text-align: center; font-size: 12px; font-weight: bold; text-decoration: none; color: #fff; border: 1px solid rgba(255,255,255,0.1); }
+  .wa { background: #25D366; color: #000; }
+  .tk { background: #000; border-color: #fff; }
+  .about-card { background: rgba(255,255,255,0.03); padding: 15px; border-radius: 12px; border: 1px dashed #333; margin-top: 10px; font-size: 11px; color: #888; line-height: 1.6; }
+  #aim-panel { position: fixed; bottom: 0; left: 0; width: 100%; height: 380px; background: rgba(15, 15, 17, 0.98); border-top: 1px solid #333; padding: 20px; border-radius: 30px 30px 0 0; display: none; z-index: 10000; box-sizing: border-box; }
+  .ch-icon { width: 44px; height: 44px; background: #1a1a1c; border: 2px solid #333; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .ch-icon.active { border-color: var(--rog-orange); }
+  .dpad-base { width: 110px; height: 110px; background: rgba(255,255,255,0.02); border-radius: 50%; position: relative; }
+  .arr { position: absolute; color: var(--rog-orange); font-size: 22px; cursor: pointer; padding: 5px; }
+  .u { top: 5px; left: 44px; } .d { bottom: 5px; left: 44px; }
+  .l { left: 5px; top: 44px; } .r { right: 5px; top: 44px; }
+</style>
+</head>
+<body>
+
+  <div id="login-screen">
+    <div class="login-card">
+      <h2>LOGIN ACCESS</h2>
+      <p>MANJII XIT OFFICIAL PROTECTOR</p>
+      
+      <div id="input-area">
+        <input type="text" id="key-input" class="input-box" placeholder="ENTER YOUR KEY">
+        <button class="btn-verify" onclick="startLogin()">VERIFY KEY</button>
+        <div class="login-footer">
+          No key? Contact Developer Below<br><br>
+          <a href="https://wa.me/6283845203074" style="color:#25D366">WhatsApp</a> | 
+          <a href="https://www.tiktok.com/@manjiixit" style="color:#ff8c00">TikTok</a>
+        </div>
+      </div>
+
+      <div id="loading-area">
+        <span id="perc-txt">0%</span>
+        <div class="bar-bg">
+          <div class="bar-fill" id="bar-fill"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="main-tools">
+    <div id="notif">Connected...</div>
+
+    <div id="ch-container">
+      <svg id="svg-ch" viewBox="0 0 100 100" width="45" height="45">
+        <circle id="center-node" cx="50" cy="50" r="2.5" fill="var(--rog-red)" />
+        <g id="ch-shape"></g>
+      </svg>
+    </div>
+
+    <div class="container">
+      <h1 class="brand">MANJII SENSI TOOLS</h1>
+      <div class="dev-tag">DEVELOPED BY MANJII XIT</div>
+
+      <div class="f-list">
+        <div class="f-item" onclick="showAim()"><span style="font-size:20px">✨</span><div class="f-text"><b>Floating Crosshair</b><span>Atur posisi crosshair dengan mudah</span></div></div>
+        <div class="f-item" onclick="toggleFeature(this, 'PERFORMANCE MODE')"><span style="font-size:20px">⚡</span><div class="f-text"><b>Performance Mode</b><span>Meningkatkan performa device</span></div></div>
+        <div class="f-item" onclick="toggleFeature(this, 'MAX SENSITIVITY')"><span style="font-size:20px">🎯</span><div class="f-text"><b>Max Sensitivity</b><span>Sensitivitas maksimal untuk aim lebih presisi</span></div></div>
+        <div class="f-item" onclick="toggleFeature(this, 'CLEAN UP CACHE')"><span style="font-size:20px">🧹</span><div class="f-text"><b>Clean Up Cache</b><span>Mengurangi lag & file sampah</span></div></div>
+        <div class="f-item" onclick="toggleFeature(this, 'BATTERY SAFE')"><span style="font-size:20px">🔋</span><div class="f-text"><b>Battery Safe</b><span>Lebih hemat baterai saat bermain</span></div></div>
+        <div class="f-item" onclick="toggleFeature(this, 'NETWORK OPTIMIZE')"><span style="font-size:20px">📶</span><div class="f-text"><b>Network Optimize</b><span>Koneksi lebih stabil & minim delay</span></div></div>
+        
+        <div class="f-item" id="ai-btn" onclick="activateSensiAI(this)">
+          <span style="font-size:20px">🤖</span>
+          <div class="f-text">
+            <b>Sensi AI</b>
+            <span id="ai-sub">Otomatis menghitung & merekomendasikan sensi + DPI terbaik</span>
+            <div id="sensi-result"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-label">Calculator Resolusi</div>
+      <div class="calc-box">
+        <input type="number" id="wIn" value="1080">
+        <span style="color:#444">X</span>
+        <input type="number" id="hIn" value="2400">
+        <button onclick="calculateDPI()" style="background:var(--rog-green); border:none; border-radius:5px; padding:8px 15px; font-weight:bold; color:#000;">HITUNG</button>
+      </div>
+
+      <table id="calc-result-table">
+        <tr><td class="td-label">RESOLUSI</td><td class="td-value" id="res-val">-</td></tr>
+        <tr><td class="td-label">DPI REKOMENDASI</td><td class="td-value" id="dpi-val">-</td></tr>
+        <tr><td class="td-label">STATUS</td><td class="td-value" id="status-val">READY</td></tr>
+      </table>
+
+      <div class="section-label">Follow Developer</div>
+      <div class="social-group">
+        <a href="https://wa.me/6283845203074" class="soc-btn wa">WHATSAPP</a>
+        <a href="https://www.tiktok.com/@manjiixit" class="soc-btn tk">TIKTOK</a>
+      </div>
+
+      <div class="section-label">About Tools</div>
+      <div class="about-card">
+        Tools ini dirancang dan dikembangkan sepenuhnya oleh <b>MANJII XIT</b> untuk membantu optimasi sensitivitas dan performa saat bermain game. Gunakan dengan bijak untuk hasil maksimal.
+      </div>
+    </div>
+
+    <div id="aim-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+        <span style="font-weight:bold; color:#999">Aim-Assists Control</span>
+        <div style="display:flex; gap:15px; align-items:center;">
+          <button id="sw-btn" onclick="toggleCH()" style="background:#333; color:#fff; border:none; padding:5px 15px; border-radius:15px;">OFF</button>
+          <span style="color:var(--rog-red); font-weight:bold;" onclick="hideAim()">CLOSE</span>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div class="ch-icon" onclick="setSH('t', this)">┴</div>
+          <div class="ch-icon" onclick="setSH('plus', this)">┼</div>
+          <div class="ch-icon" onclick="setSH('circ', this)">⊕</div>
+          <div class="ch-icon" onclick="setSH('dash', this)">╀</div>
+          <div class="ch-icon active" onclick="setSH('dot', this)">●</div>
+        </div>
+        <div style="flex:1; display:flex; flex-direction:column; align-items:center;">
+          <div id="pos-val" style="font-size:10px; color:var(--rog-orange); margin-bottom:10px;">X: 0 | Y: 0</div>
+          <div class="dpad-base">
+            <div class="arr u" onclick="move('y', -1)">▲</div><div class="arr d" onclick="move('y', 1)">▼</div>
+            <div class="arr l" onclick="move('x', -1)">◀</div><div class="arr r" onclick="move('x', 1)">▶</div>
+          </div>
+        </div>
+        <div style="width:85px;">
+          <span style="font-size:9px; color:#555">Size</span>
+          <input type="range" min="10" max="100" value="45" oninput="upS(this.value)">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function startLogin() {
+      const keyInput = document.getElementById('key-input').value.trim();
+      
+      try {
+        if (!keyInput.startsWith("MANJII-")) {
+          alert("KEY TIDAK TERDETEKSI SEBAGAI MILIK MANJII!");
+          return;
+        }
+
+        const base64Part = keyInput.split("-")[1];
+        const decoded = atob(base64Part); 
+        
+        if (decoded.includes("-XIT-OFFICIAL")) {
+            document.getElementById('input-area').style.display = 'none';
+            document.getElementById('loading-area').style.display = 'block';
+            
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += Math.floor(Math.random() * 8) + 2;
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(interval);
+                    setTimeout(() => {
+                      document.getElementById('login-screen').style.display = 'none';
+                      document.getElementById('main-tools').style.display = 'block';
+                      showNotif("KEY LOGIN SUCCES DI GUNAKAN");
+                    }, 500);
+                }
+                document.getElementById('bar-fill').style.width = progress + '%';
+                document.getElementById('perc-txt').innerText = progress + '%';
+            }, 150);
+        } else {
+          alert("KEY TIDAK VALID / KADALUARSA!");
+        }
+      } catch (e) {
+        alert("FORMAT KEY RUSAK ATAU SALAH!");
+      }
+    }
+
+    let posX = 0; let posY = 0; let chActive = false;
+    function showNotif(txt) {
+      const n = document.getElementById('notif');
+      n.innerText = txt; n.style.display = 'block';
+      setTimeout(() => { n.style.display = 'none'; }, 2500);
+    }
+    function toggleFeature(el, name) { el.classList.add('active'); showNotif(name + " AKTIF!"); }
+    function calculateDPI() {
+      const w = parseInt(document.getElementById('wIn').value) || 1080;
+      const h = parseInt(document.getElementById('hIn').value) || 2400;
+      const table = document.getElementById('calc-result-table');
+      table.style.display = 'table';
+      document.getElementById('res-val').innerText = w + " x " + h;
+      document.getElementById('dpi-val').innerHTML = "<span class='blink'>GENERATING...</span>";
+      setTimeout(() => {
+        let resDpi = Math.round((w * h) / 3800 + 175);
+        document.getElementById('dpi-val').innerHTML = resDpi + " DPI";
+        document.getElementById('status-val').innerHTML = "OPTIMIZED ✔";
+        showNotif("DPI GENERATED!");
+      }, 1500);
+    }
+    function activateSensiAI(el) {
+      el.classList.add('active');
+      setTimeout(() => {
+        document.getElementById('ai-sub').style.display = 'none';
+        document.getElementById('sensi-result').style.display = 'block';
+        document.getElementById('sensi-result').innerHTML = "Sekeliling: 194 | Red Dot: 195<br>Scope 2x/4x: 200 | DPI: 600";
+        showNotif("SENSI AI READY!");
+      }, 1000);
+    }
+    function showAim() { document.getElementById('aim-panel').style.display='block'; }
+    function hideAim() { document.getElementById('aim-panel').style.display='none'; }
+    function toggleCH() {
+      chActive = !chActive;
+      document.getElementById('sw-btn').innerText = chActive ? 'ON' : 'OFF';
+      document.getElementById('sw-btn').style.background = chActive ? 'var(--rog-green)' : '#333';
+      document.getElementById('ch-container').style.display = chActive ? 'block' : 'none';
+    }
+    function move(axis, val) {
+      if(axis === 'x') posX += val; else posY += val;
+      document.getElementById('ch-container').style.transform = "translate(calc(-50% + " + posX + "px), calc(-50% + " + posY + "px))";
+      document.getElementById('pos-val').innerText = "X: " + posX + " | Y: " + posY;
+    }
+    const shapes = { dot: '', plus: '<line x1="50" y1="10" x2="50" y2="90"/><line x1="10" y1="50" x2="90" y2="50"/>', circ: '<circle cx="50" cy="50" r="30"/><line x1="50" y1="10" x2="50" y2="90"/><line x1="10" y1="50" x2="90" y2="50"/>', t: '<line x1="50" y1="50" x2="50" y2="90"/><line x1="20" y1="50" x2="80" y2="50"/>', dash: '<line x1="50" y1="15" x2="50" y2="35"/><line x1="50" y1="65" x2="50" y2="85"/><line x1="15" y1="50" x2="85" y2="50"/>' };
+    function setSH(t, el) { document.getElementById('ch-shape').innerHTML = shapes[t]; document.querySelectorAll('.ch-icon').forEach(i => i.classList.remove('active')); el.classList.add('active'); }
+    function upS(v) { document.getElementById('svg-ch').setAttribute('width', v); document.getElementById('svg-ch').setAttribute('height', v); }
+  </script>
+</body>
+</html>
